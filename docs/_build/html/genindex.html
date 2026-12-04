@@ -43,14 +43,22 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="modules/agent_model.html">Agent Model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/scm.html">Structural Causal Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/distributions.html">Custom Distributions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/experiment.html">Experiment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/experiment_series.html">Experiment Series</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/experiment_randomness.html">Experiment Randomness</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/dimensionality_config.html">Dimensionality Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/experiment_dimensionality.html">Dimensionality Experiment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/single_prediction_collapsed_agent_model.html">Single-Prediction Collapsed Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/single_prediction_no_intercept_agent_model.html">Single-Prediction No-Intercept Agent Model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/utils.html">Utilities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">SLURM Scripts</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="modules/completion_check.html">Completion Check</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modules/generate_parameter_file.html">Generate Parameter File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/generate_parameter_file_dimensionality.html">Generate Dimensionality Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/generate_independent_data_parameter_file.html">Generate Independent-Data Manifest</a></li>
 </ul>
 
         </div>
@@ -84,6 +92,7 @@
  | <a href="#B"><strong>B</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
@@ -91,6 +100,7 @@
  | <a href="#P"><strong>P</strong></a>
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
  | <a href="#W"><strong>W</strong></a>
  
@@ -98,7 +108,7 @@
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.SCM.a">a (scm.SCM attribute)</a>
+      <li><a href="modules/scm.html#scm.SCM_WithConstants.a">a (scm.SCM_WithConstants attribute)</a>
 </li>
       <li>
     agent_model
@@ -109,31 +119,53 @@
       </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel">AgentModel (class in agent_model)</a>
 </li>
-      <li><a href="modules/scm.html#scm.SCM.alpha_mu_A">alpha_mu_A (scm.SCM attribute)</a>
+      <li><a href="modules/agent_model.html#agent_model.AgentModelNormalPredictions">AgentModelNormalPredictions (class in agent_model)</a>
 </li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_mu_A">alpha_mu_A (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_mu_A">(scm.SCM_WithConstants attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_mu_X">alpha_mu_X (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_mu_X">(scm.SCM_WithConstants attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.SCM.alpha_mu_X">alpha_mu_X (scm.SCM attribute)</a>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_mu_Y">alpha_mu_Y (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_mu_Y">(scm.SCM_WithConstants attribute)</a>
 </li>
-      <li><a href="modules/scm.html#scm.SCM.alpha_mu_Y">alpha_mu_Y (scm.SCM attribute)</a>
+      </ul></li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_sigma_A">alpha_sigma_A (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_sigma_A">(scm.SCM_WithConstants attribute)</a>
 </li>
-      <li><a href="modules/scm.html#scm.SCM.alpha_sigma_A">alpha_sigma_A (scm.SCM attribute)</a>
+      </ul></li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_sigma_X">alpha_sigma_X (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_sigma_X">(scm.SCM_WithConstants attribute)</a>
 </li>
-      <li><a href="modules/scm.html#scm.SCM.alpha_sigma_X">alpha_sigma_X (scm.SCM attribute)</a>
+      </ul></li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.alpha_sigma_Y">alpha_sigma_Y (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.alpha_sigma_Y">(scm.SCM_WithConstants attribute)</a>
 </li>
-      <li><a href="modules/scm.html#scm.SCM.alpha_sigma_Y">alpha_sigma_Y (scm.SCM attribute)</a>
-</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.SCM.b">b (scm.SCM attribute)</a>
-</li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.BinaryA_SCM">BinaryA_SCM (class in scm)</a>
+      <li><a href="modules/scm.html#scm.SCM_WithConstants.b">b (scm.SCM_WithConstants attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -141,8 +173,24 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.SCM.d">d (scm.SCM attribute)</a>
+      <li><a href="modules/scm.html#scm.SCM_WithConstants.d">d (scm.SCM_WithConstants attribute)</a>
 </li>
+      <li>
+    dimensionality_config
+
+      <ul>
+        <li><a href="modules/dimensionality_config.html#module-dimensionality_config">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    distributions
+
+      <ul>
+        <li><a href="modules/distributions.html#module-distributions">module</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -156,8 +204,22 @@
         <li><a href="modules/experiment.html#module-experiment">module</a>
 </li>
       </ul></li>
+      <li>
+    experiment_dimensionality
+
+      <ul>
+        <li><a href="modules/experiment_dimensionality.html#module-experiment_dimensionality">module</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    experiment_randomness
+
+      <ul>
+        <li><a href="modules/experiment_randomness.html#module-experiment_randomness">module</a>
+</li>
+      </ul></li>
       <li>
     experiment_series
 
@@ -168,17 +230,45 @@
   </ul></td>
 </tr></table>
 
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/distributions.html#distributions.folded_normal_logp">folded_normal_logp() (in module distributions)</a>
+</li>
+      <li><a href="modules/distributions.html#distributions.FoldedNormal">FoldedNormal() (in module distributions)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/dimensionality_config.html#dimensionality_config.format_stream_key">format_stream_key() (in module dimensionality_config)</a>
+
+      <ul>
+        <li><a href="modules/experiment_randomness.html#experiment_randomness.format_stream_key">(in module experiment_randomness)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/generate_parameter_file.html#slurm.generate_parameter_file.generate_slurm_parameter_file">generate_slurm_parameter_file() (in module slurm.generate_parameter_file)</a>
+      <li><a href="modules/generate_independent_data_parameter_file.html#slurm.generate_independent_data_parameter_file.generate_manifest">generate_manifest() (in module slurm.generate_independent_data_parameter_file)</a>
 </li>
+      <li><a href="modules/generate_parameter_file.html#slurm.generate_parameter_file.generate_slurm_parameter_file">generate_slurm_parameter_file() (in module slurm.generate_parameter_file)</a>
+
+      <ul>
+        <li><a href="modules/generate_parameter_file_dimensionality.html#slurm.generate_parameter_file_dimensionality.generate_slurm_parameter_file">(in module slurm.generate_parameter_file_dimensionality)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="modules/scm.html#scm.SCM.get_CATE_mu">get_CATE_mu() (scm.SCM method)</a>
 </li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.get_prior_CATE_mu">get_prior_CATE_mu() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.get_prior_CATE_mu">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -186,6 +276,14 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.load_agent_model">load_agent_model() (agent_model.AgentModel class method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.load_agent_model">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel class method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/utils.html#utils.load_results">load_results() (in module utils)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -196,6 +294,8 @@
       <li><a href="modules/experiment.html#experiment.main">main() (in module experiment)</a>
 
       <ul>
+        <li><a href="modules/experiment_dimensionality.html#experiment_dimensionality.main">(in module experiment_dimensionality)</a>
+</li>
         <li><a href="modules/experiment_series.html#experiment_series.main">(in module experiment_series)</a>
 </li>
       </ul></li>
@@ -207,26 +307,64 @@
       <ul>
         <li><a href="modules/agent_model.html#module-agent_model">agent_model</a>
 </li>
+        <li><a href="modules/dimensionality_config.html#module-dimensionality_config">dimensionality_config</a>
+</li>
+        <li><a href="modules/distributions.html#module-distributions">distributions</a>
+</li>
         <li><a href="modules/experiment.html#module-experiment">experiment</a>
+</li>
+        <li><a href="modules/experiment_dimensionality.html#module-experiment_dimensionality">experiment_dimensionality</a>
+</li>
+        <li><a href="modules/experiment_randomness.html#module-experiment_randomness">experiment_randomness</a>
 </li>
         <li><a href="modules/experiment_series.html#module-experiment_series">experiment_series</a>
 </li>
         <li><a href="modules/scm.html#module-scm">scm</a>
 </li>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#module-single_prediction_collapsed_agent_model">single_prediction_collapsed_agent_model</a>
+</li>
+        <li><a href="modules/single_prediction_no_intercept_agent_model.html#module-single_prediction_no_intercept_agent_model">single_prediction_no_intercept_agent_model</a>
+</li>
         <li><a href="modules/completion_check.html#module-slurm.completion_check">slurm.completion_check</a>
 </li>
+        <li><a href="modules/generate_independent_data_parameter_file.html#module-slurm.generate_independent_data_parameter_file">slurm.generate_independent_data_parameter_file</a>
+</li>
         <li><a href="modules/generate_parameter_file.html#module-slurm.generate_parameter_file">slurm.generate_parameter_file</a>
+</li>
+        <li><a href="modules/generate_parameter_file_dimensionality.html#module-slurm.generate_parameter_file_dimensionality">slurm.generate_parameter_file_dimensionality</a>
 </li>
         <li><a href="modules/utils.html#module-utils">utils</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/agent_model.html#agent_model.MultivariateAgentModel">MultivariateAgentModel (class in agent_model)</a>
+</li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM">MultivariateSCM (class in scm)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/scm.html#scm.SCM.N_E">N_E (scm.SCM attribute)</a>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.N_b">N_b (scm.MultivariateSCM attribute)</a>
+</li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.n_covariates">n_covariates (scm.MultivariateSCM attribute)</a>
+</li>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.N_d">N_d (scm.MultivariateSCM attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/scm.html#scm.MultivariateSCM.N_E">N_E (scm.MultivariateSCM attribute)</a>
+
+      <ul>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.N_E">(scm.SCM_WithConstants attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="modules/distributions.html#distributions.ncx2_logp">ncx2_logp() (in module distributions)</a>
+</li>
+      <li><a href="modules/distributions.html#distributions.NoncentralChiSquared">NoncentralChiSquared() (in module distributions)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -234,34 +372,64 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/utils.html#utils.parse_results">parse_results() (in module utils)</a>
+      <li><a href="modules/generate_parameter_file_dimensionality.html#slurm.generate_parameter_file_dimensionality.parse_integer_selection">parse_integer_selection() (in module slurm.generate_parameter_file_dimensionality)</a>
 </li>
       <li><a href="modules/utils.html#utils.plot_all">plot_all() (in module utils)</a>
 </li>
-      <li><a href="modules/utils.html#utils.plot_all_Y">plot_all_Y() (in module utils)</a>
+      <li><a href="modules/utils.html#utils.plot_all_cate_change">plot_all_cate_change() (in module utils)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/utils.html#utils.plot_all_combined">plot_all_combined() (in module utils)</a>
+</li>
+      <li><a href="modules/utils.html#utils.plot_cate_change_for_var">plot_cate_change_for_var() (in module utils)</a>
+</li>
       <li><a href="modules/utils.html#utils.plot_CATE_for_var">plot_CATE_for_var() (in module utils)</a>
 </li>
       <li><a href="modules/utils.html#utils.plot_CATEs">plot_CATEs() (in module utils)</a>
 </li>
-      <li><a href="modules/utils.html#utils.plot_prior_and_posterior_Y">plot_prior_and_posterior_Y() (in module utils)</a>
+      <li><a href="modules/utils.html#utils.plot_combined_for_var">plot_combined_for_var() (in module utils)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/utils.html#utils.plot_combined_grid">plot_combined_grid() (in module utils)</a>
+</li>
+      <li><a href="modules/utils.html#utils.plot_dimensionality">plot_dimensionality() (in module utils)</a>
+</li>
+      <li><a href="modules/utils.html#utils.plot_dimensionality_improvement">plot_dimensionality_improvement() (in module utils)</a>
+</li>
+      <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability">posterior_negative_sign_probability() (single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+      <li><a href="modules/agent_model.html#agent_model.AgentModel.posterior_parameter_summaries">posterior_parameter_summaries() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_parameter_summaries">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.printing_callback">printing_callback() (in module agent_model)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.printing_callback">(in module single_prediction_collapsed_agent_model)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/utils.html#utils.read_outcomes_from_file">read_outcomes_from_file() (in module utils)</a>
+      <li><a href="modules/dimensionality_config.html#dimensionality_config.replicate_seed">replicate_seed() (in module dimensionality_config)</a>
+</li>
+      <li><a href="modules/completion_check.html#slurm.completion_check.run_completion_check">run_completion_check() (in module slurm.completion_check)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/completion_check.html#slurm.completion_check.run_completion_check">run_completion_check() (in module slurm.completion_check)</a>
+      <li><a href="modules/experiment_randomness.html#experiment_randomness.run_rng">run_rng() (in module experiment_randomness)</a>
 </li>
+      <li><a href="modules/dimensionality_config.html#dimensionality_config.run_stream_key">run_stream_key() (in module dimensionality_config)</a>
+
+      <ul>
+        <li><a href="modules/experiment_randomness.html#experiment_randomness.run_stream_key">(in module experiment_randomness)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -271,9 +439,19 @@
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample">sample() (agent_model.AgentModel method)</a>
 
       <ul>
-        <li><a href="modules/scm.html#scm.BinaryA_SCM.sample">(scm.BinaryA_SCM method)</a>
+        <li><a href="modules/agent_model.html#agent_model.MultivariateAgentModel.sample">(agent_model.MultivariateAgentModel method)</a>
+</li>
+        <li><a href="modules/agent_model.html#agent_model.ScalarAgentModel.sample">(agent_model.ScalarAgentModel method)</a>
+</li>
+        <li><a href="modules/scm.html#scm.MultivariateSCM.sample">(scm.MultivariateSCM method)</a>
 </li>
         <li><a href="modules/scm.html#scm.SCM.sample">(scm.SCM method)</a>
+</li>
+        <li><a href="modules/scm.html#scm.SCM_WithConstants.sample">(scm.SCM_WithConstants method)</a>
+</li>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+        <li><a href="modules/single_prediction_no_intercept_agent_model.html#single_prediction_no_intercept_agent_model.SinglePredictionNoInterceptAgentModel.sample">(single_prediction_no_intercept_agent_model.SinglePredictionNoInterceptAgentModel method)</a>
 </li>
       </ul></li>
       <li><a href="modules/scm.html#scm.SCM.sample_CATE">sample_CATE() (scm.SCM method)</a>
@@ -281,24 +459,64 @@
       <li><a href="modules/scm.html#scm.SCM.sample_do_A">sample_do_A() (scm.SCM method)</a>
 </li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_posterior_predictive">sample_posterior_predictive() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_posterior_predictive_CATE">sample_posterior_predictive_CATE() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_posterior_predictive_do_A">sample_posterior_predictive_do_A() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_posterior_predictive_summaries">sample_posterior_predictive_summaries() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_prior_predictive">sample_prior_predictive() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_prior_predictive_CATE">sample_prior_predictive_CATE() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
+      <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_prior_predictive_do_A">sample_prior_predictive_do_A() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_prior_predictive_do_A">sample_prior_predictive_do_A() (agent_model.AgentModel method)</a>
-</li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.sample_prior_predictive_summaries">sample_prior_predictive_summaries() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
 </li>
+      </ul></li>
       <li><a href="modules/agent_model.html#agent_model.AgentModel.save_agent_model">save_agent_model() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.save_agent_model">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+      </ul></li>
+      <li><a href="modules/agent_model.html#agent_model.ScalarAgentModel">ScalarAgentModel (class in agent_model)</a>
+</li>
+      <li><a href="modules/dimensionality_config.html#dimensionality_config.scan_deviation">scan_deviation() (in module dimensionality_config)</a>
 </li>
       <li>
     scm
@@ -309,7 +527,25 @@
       </ul></li>
       <li><a href="modules/scm.html#scm.SCM">SCM (class in scm)</a>
 </li>
-      <li><a href="modules/scm.html#scm.sigmoid">sigmoid() (in module scm)</a>
+      <li><a href="modules/scm.html#scm.SCM_WithConstants">SCM_WithConstants (class in scm)</a>
+</li>
+      <li>
+    single_prediction_collapsed_agent_model
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#module-single_prediction_collapsed_agent_model">module</a>
+</li>
+      </ul></li>
+      <li>
+    single_prediction_no_intercept_agent_model
+
+      <ul>
+        <li><a href="modules/single_prediction_no_intercept_agent_model.html#module-single_prediction_no_intercept_agent_model">module</a>
+</li>
+      </ul></li>
+      <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel">SinglePredictionCollapsedAgentModel (class in single_prediction_collapsed_agent_model)</a>
+</li>
+      <li><a href="modules/single_prediction_no_intercept_agent_model.html#single_prediction_no_intercept_agent_model.SinglePredictionNoInterceptAgentModel">SinglePredictionNoInterceptAgentModel (class in single_prediction_no_intercept_agent_model)</a>
 </li>
       <li>
     slurm.completion_check
@@ -319,14 +555,40 @@
 </li>
       </ul></li>
       <li>
+    slurm.generate_independent_data_parameter_file
+
+      <ul>
+        <li><a href="modules/generate_independent_data_parameter_file.html#module-slurm.generate_independent_data_parameter_file">module</a>
+</li>
+      </ul></li>
+      <li>
     slurm.generate_parameter_file
 
       <ul>
         <li><a href="modules/generate_parameter_file.html#module-slurm.generate_parameter_file">module</a>
 </li>
       </ul></li>
+      <li>
+    slurm.generate_parameter_file_dimensionality
+
+      <ul>
+        <li><a href="modules/generate_parameter_file_dimensionality.html#module-slurm.generate_parameter_file_dimensionality">module</a>
+</li>
+      </ul></li>
       <li><a href="modules/completion_check.html#slurm.completion_check.summarize_results">summarize_results() (in module slurm.completion_check)</a>
 </li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/agent_model.html#agent_model.AgentModel.trace_diagnostics">trace_diagnostics() (agent_model.AgentModel method)</a>
+
+      <ul>
+        <li><a href="modules/single_prediction_collapsed_agent_model.html#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.trace_diagnostics">(single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel method)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -349,6 +611,10 @@
 
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="modules/generate_parameter_file_dimensionality.html#slurm.generate_parameter_file_dimensionality.write_atomic">write_atomic() (in module slurm.generate_parameter_file_dimensionality)</a>
+</li>
+  </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="modules/utils.html#utils.write_results_to_file">write_results_to_file() (in module utils)</a>
 </li>

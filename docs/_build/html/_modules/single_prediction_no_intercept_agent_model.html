@@ -1,0 +1,460 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>single_prediction_no_intercept_agent_model &mdash; CapturingUsersPredictionModels 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            CapturingUsersPredictionModels
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Modules</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/agent_model.html">Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/scm.html">Structural Causal Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/distributions.html">Custom Distributions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/experiment.html">Experiment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/experiment_series.html">Experiment Series</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/experiment_randomness.html">Experiment Randomness</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/dimensionality_config.html">Dimensionality Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/experiment_dimensionality.html">Dimensionality Experiment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/single_prediction_collapsed_agent_model.html">Single-Prediction Collapsed Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/single_prediction_no_intercept_agent_model.html">Single-Prediction No-Intercept Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/utils.html">Utilities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">SLURM Scripts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules/completion_check.html">Completion Check</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/generate_parameter_file.html">Generate Parameter File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/generate_parameter_file_dimensionality.html">Generate Dimensionality Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/generate_independent_data_parameter_file.html">Generate Independent-Data Manifest</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">CapturingUsersPredictionModels</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">single_prediction_no_intercept_agent_model</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for single_prediction_no_intercept_agent_model</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Collapsed scalar agent model for a prediction without an intercept.</span>
+
+<span class="sd">The historical prediction is produced by a scalar OLS model without an</span>
+<span class="sd">intercept.  Conditional on the reduced covariate statistics ``(s, W)``, its</span>
+<span class="sd">likelihood is Gaussian.  The treatment effect sign and the treatment and</span>
+<span class="sd">outcome means are integrated analytically, leaving NUTS to sample only the</span>
+<span class="sd">magnitude of the treatment effect and the remaining continuous variables.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pymc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pm</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytensor.tensor</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">at</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">single_prediction_collapsed_agent_model</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">SinglePredictionCollapsedAgentModel</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="SinglePredictionNoInterceptAgentModel">
+<a class="viewcode-back" href="../modules/single_prediction_no_intercept_agent_model.html#single_prediction_no_intercept_agent_model.SinglePredictionNoInterceptAgentModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SinglePredictionNoInterceptAgentModel</span><span class="p">(</span>
+        <span class="n">SinglePredictionCollapsedAgentModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Single-prediction model for scalar slope-only OLS.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        plate_size (int): Number of historical observations.</span>
+<span class="sd">        prior_parameters (dict): Scalar population-prior parameters.</span>
+<span class="sd">        scm_constants (dict): Fixed structural coefficients ``a``, ``b`` and</span>
+<span class="sd">            ``d``.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plate_size</span><span class="p">,</span> <span class="n">prior_parameters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">scm_constants</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">scm_constants</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">scm_constants</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="mf">12.0</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="s1">&#39;d&#39;</span><span class="p">:</span> <span class="mf">0.125</span><span class="p">}</span>
+        <span class="n">expected_constants</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="s1">&#39;d&#39;</span><span class="p">}</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">scm_constants</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected_constants</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;scm_constants must contain exactly </span><span class="si">{}</span><span class="s2">.&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="nb">sorted</span><span class="p">(</span><span class="n">expected_constants</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">scm_constants</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">n_covariates</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">plate_size</span><span class="o">=</span><span class="n">plate_size</span><span class="p">,</span>
+            <span class="n">prior_parameters</span><span class="o">=</span><span class="n">prior_parameters</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_default_prior_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return priors matching the scalar no-intercept experiment.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;mu_X&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">80.0</span><span class="p">]),</span>
+            <span class="s1">&#39;sigma_X&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">0.1</span><span class="p">]),</span>
+            <span class="s1">&#39;mu_sigma_X&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">10.0</span><span class="p">]),</span>
+            <span class="s1">&#39;sigma_sigma_X&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">0.1</span><span class="p">]),</span>
+            <span class="s1">&#39;mu_A&#39;</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+            <span class="s1">&#39;sigma_A&#39;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="s1">&#39;mu_sigma_A&#39;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="s1">&#39;sigma_sigma_A&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span>
+            <span class="s1">&#39;mu_Y&#39;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+            <span class="s1">&#39;sigma_Y&#39;</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span>
+            <span class="s1">&#39;mu_sigma_Y&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span>
+            <span class="s1">&#39;sigma_sigma_Y&#39;</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span>
+            <span class="s1">&#39;N_E_mu&#39;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="s1">&#39;N_E_sigma&#39;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="s1">&#39;N_b_mu&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">]]),</span>
+            <span class="s1">&#39;N_b_sigma&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+            <span class="s1">&#39;N_d_mu&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]]),</span>
+            <span class="s1">&#39;N_d_sigma&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_default_predictive_var_names</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return sampled and reconstructed population variables.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_mu_A&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;alpha_mu_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;N_E&#39;</span><span class="p">,</span> <span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="s1">&#39;W&#39;</span><span class="p">,</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_initialize_prior_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prior_parameters</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate that the slope coefficients remain fixed constants.&quot;&quot;&quot;</span>
+        <span class="n">parameters</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_initialize_prior_parameters</span><span class="p">(</span><span class="n">prior_parameters</span><span class="p">)</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;N_b_mu&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">]]),</span>
+            <span class="s1">&#39;N_b_sigma&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+            <span class="s1">&#39;N_d_mu&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]]),</span>
+            <span class="s1">&#39;N_d_sigma&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">expected</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">value</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s1">&#39;</span><span class="si">{}</span><span class="s1"> must match the fixed structural coefficient.&#39;</span>
+                    <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">parameters</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_sampled_predictive_var_names</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return graph variables needed for prior predictive draws.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;N_E_magnitude&#39;</span><span class="p">,</span> <span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="s1">&#39;W&#39;</span><span class="p">,</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Build the exact sign-marginalized slope-only likelihood.&quot;&quot;&quot;</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">model</span><span class="p">:</span>
+            <span class="n">X_o_</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Data</span><span class="p">(</span><span class="s1">&#39;X_o_&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+            <span class="n">pred_o_</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Data</span><span class="p">(</span><span class="s1">&#39;pred_o_&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span>
+
+            <span class="n">parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_population_parameters</span><span class="p">()</span>
+            <span class="n">alpha_mu_X</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">alpha_sigma_X</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">alpha_sigma_A</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">]</span>
+            <span class="n">alpha_sigma_Y</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">]</span>
+            <span class="n">N_E_magnitude</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;N_E_magnitude&#39;</span><span class="p">]</span>
+
+            <span class="n">s</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span><span class="p">))</span>
+            <span class="n">W</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">ChiSquared</span><span class="p">(</span><span class="s1">&#39;W&#39;</span><span class="p">,</span> <span class="n">nu</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">S_x</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;S_x&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span> <span class="o">*</span> <span class="n">alpha_mu_X</span> <span class="o">+</span> <span class="n">alpha_sigma_X</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span>
+            <span class="n">XTX</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;XTX&#39;</span><span class="p">,</span> <span class="n">S_x</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span> <span class="o">+</span> <span class="n">alpha_sigma_X</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">W</span><span class="p">)</span>
+            <span class="n">mean_factor</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span><span class="s1">&#39;mean_factor&#39;</span><span class="p">,</span> <span class="n">S_x</span> <span class="o">/</span> <span class="n">XTX</span><span class="p">)</span>
+
+            <span class="n">signs</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">as_tensor_variable</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]))</span>
+            <span class="n">N_E_branches</span> <span class="o">=</span> <span class="n">signs</span> <span class="o">*</span> <span class="n">N_E_magnitude</span>
+            <span class="n">X_o_scalar</span> <span class="o">=</span> <span class="n">X_o_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">prediction_base</span> <span class="o">=</span> <span class="n">X_o_scalar</span> <span class="o">*</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">]</span>
+                <span class="o">+</span> <span class="n">mean_factor</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;a&#39;</span><span class="p">]</span>
+                    <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;mu_Y&#39;</span><span class="p">]))</span>
+            <span class="n">prediction_effect</span> <span class="o">=</span> <span class="n">X_o_scalar</span> <span class="o">*</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]</span>
+                <span class="o">+</span> <span class="n">mean_factor</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;mu_A&#39;</span><span class="p">])</span>
+            <span class="n">prediction_mu</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;prediction_mu&#39;</span><span class="p">,</span>
+                <span class="n">prediction_base</span> <span class="o">+</span> <span class="n">N_E_branches</span> <span class="o">*</span> <span class="n">prediction_effect</span><span class="p">)</span>
+
+            <span class="n">mean_variance</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">X_o_scalar</span> <span class="o">*</span> <span class="n">mean_factor</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+                <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;sigma_Y&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span>
+                   <span class="o">+</span> <span class="n">N_E_magnitude</span><span class="o">**</span><span class="mi">2</span>
+                   <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;sigma_A&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+            <span class="n">noise_variance</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">N_E_magnitude</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">alpha_sigma_A</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">alpha_sigma_Y</span><span class="o">**</span><span class="mi">2</span>
+            <span class="p">)</span> <span class="o">*</span> <span class="n">X_o_scalar</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">XTX</span>
+            <span class="n">prediction_variance</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;prediction_variance&#39;</span><span class="p">,</span> <span class="n">mean_variance</span> <span class="o">+</span> <span class="n">noise_variance</span><span class="p">)</span>
+            <span class="n">prediction_sigma</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;prediction_sigma&#39;</span><span class="p">,</span> <span class="n">at</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">prediction_variance</span><span class="p">))</span>
+
+            <span class="n">N_E_prior</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="o">.</span><span class="n">dist</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;N_E_mu&#39;</span><span class="p">],</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;N_E_sigma&#39;</span><span class="p">])</span>
+            <span class="n">log_prior_branches</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span>
+                <span class="n">pm</span><span class="o">.</span><span class="n">logp</span><span class="p">(</span><span class="n">N_E_prior</span><span class="p">,</span> <span class="n">N_E_magnitude</span><span class="p">),</span>
+                <span class="n">pm</span><span class="o">.</span><span class="n">logp</span><span class="p">(</span><span class="n">N_E_prior</span><span class="p">,</span> <span class="o">-</span><span class="n">N_E_magnitude</span><span class="p">),</span>
+            <span class="p">])</span>
+            <span class="n">log_folded_prior</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">logsumexp</span><span class="p">(</span><span class="n">log_prior_branches</span><span class="p">)</span>
+            <span class="n">log_sign_weights</span> <span class="o">=</span> <span class="n">log_prior_branches</span> <span class="o">-</span> <span class="n">log_folded_prior</span>
+            <span class="n">prediction_logps</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">logp</span><span class="p">(</span>
+                <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="o">.</span><span class="n">dist</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="n">prediction_mu</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">prediction_sigma</span><span class="p">),</span>
+                <span class="n">pred_o_</span><span class="p">)</span>
+            <span class="n">log_signed_branches</span> <span class="o">=</span> <span class="n">log_sign_weights</span> <span class="o">+</span> <span class="n">prediction_logps</span>
+            <span class="n">prediction_logp</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">logsumexp</span><span class="p">(</span><span class="n">log_signed_branches</span><span class="p">)</span>
+            <span class="n">pm</span><span class="o">.</span><span class="n">Mixture</span><span class="p">(</span>
+                <span class="s1">&#39;prediction_obs&#39;</span><span class="p">,</span>
+                <span class="n">w</span><span class="o">=</span><span class="n">at</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_sign_weights</span><span class="p">),</span>
+                <span class="n">comp_dists</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="o">.</span><span class="n">dist</span><span class="p">(</span>
+                    <span class="n">mu</span><span class="o">=</span><span class="n">prediction_mu</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">prediction_sigma</span><span class="p">),</span>
+                <span class="n">observed</span><span class="o">=</span><span class="n">pred_o_</span><span class="p">)</span>
+            <span class="n">positive_probability</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;N_E_positive_probability&#39;</span><span class="p">,</span>
+                <span class="n">at</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_signed_branches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">prediction_logp</span><span class="p">))</span>
+            <span class="n">pm</span><span class="o">.</span><span class="n">Deterministic</span><span class="p">(</span>
+                <span class="s1">&#39;N_E_conditional_mean&#39;</span><span class="p">,</span>
+                <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">positive_probability</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">N_E_magnitude</span><span class="p">)</span>
+
+            <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span>
+                <span class="s1">&#39;X_o&#39;</span><span class="p">,</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">],</span>
+                <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">],</span> <span class="n">observed</span><span class="o">=</span><span class="n">X_o_</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">model</span>
+
+<div class="viewcode-block" id="SinglePredictionNoInterceptAgentModel.sample">
+<a class="viewcode-back" href="../modules/single_prediction_no_intercept_agent_model.html#single_prediction_no_intercept_agent_model.SinglePredictionNoInterceptAgentModel.sample">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_o</span><span class="p">,</span> <span class="n">pred_o</span><span class="p">,</span> <span class="n">draws</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">tune</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+               <span class="n">target_accept</span><span class="o">=</span><span class="mf">.85</span><span class="p">,</span> <span class="n">chains</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">max_treedepth</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+               <span class="n">init</span><span class="o">=</span><span class="s2">&quot;jitter+adapt_diag&quot;</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Sample after validating the scalar observed prediction.&quot;&quot;&quot;</span>
+        <span class="n">X_o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X_o</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">pred_o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pred_o</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">X_o</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">X_o</span><span class="p">))</span> <span class="ow">or</span> <span class="n">X_o</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;X_o must be one finite nonzero scalar.&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pred_o</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">pred_o</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;pred_o must be one finite scalar prediction.&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">X_o</span><span class="o">.</span><span class="n">item</span><span class="p">()]),</span> <span class="n">pred_o</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">draws</span><span class="o">=</span><span class="n">draws</span><span class="p">,</span> <span class="n">tune</span><span class="o">=</span><span class="n">tune</span><span class="p">,</span>
+            <span class="n">target_accept</span><span class="o">=</span><span class="n">target_accept</span><span class="p">,</span> <span class="n">chains</span><span class="o">=</span><span class="n">chains</span><span class="p">,</span>
+            <span class="n">max_treedepth</span><span class="o">=</span><span class="n">max_treedepth</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="n">init</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_sample_conditional_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parameters</span><span class="p">,</span> <span class="n">N_E</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Draw marginalized scalar means given one posterior branch.&quot;&quot;&quot;</span>
+        <span class="n">alpha_mu_X</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">])[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">alpha_sigma_X</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">])[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">S_x</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span> <span class="o">*</span> <span class="n">alpha_mu_X</span>
+               <span class="o">+</span> <span class="n">alpha_sigma_X</span> <span class="o">*</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;s&#39;</span><span class="p">])</span>
+        <span class="n">XTX</span> <span class="o">=</span> <span class="p">(</span><span class="n">S_x</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span>
+               <span class="o">+</span> <span class="n">alpha_sigma_X</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;W&#39;</span><span class="p">])</span>
+        <span class="n">mean_factor</span> <span class="o">=</span> <span class="n">S_x</span> <span class="o">/</span> <span class="n">XTX</span>
+        <span class="n">X_o</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">X_o</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+        <span class="n">prior_mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;mu_A&#39;</span><span class="p">],</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;mu_Y&#39;</span><span class="p">],</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">],</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">],</span>
+        <span class="p">])</span>
+        <span class="n">prior_variance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;sigma_A&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">[</span><span class="s1">&#39;sigma_Y&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+            <span class="mf">0.0</span><span class="p">,</span>
+            <span class="mf">0.0</span><span class="p">,</span>
+        <span class="p">])</span>
+        <span class="n">observation_vector</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span>
+            <span class="n">N_E</span> <span class="o">*</span> <span class="n">X_o</span> <span class="o">*</span> <span class="n">mean_factor</span><span class="p">,</span>
+            <span class="n">X_o</span> <span class="o">*</span> <span class="n">mean_factor</span><span class="p">,</span>
+            <span class="n">X_o</span><span class="p">,</span>
+            <span class="n">N_E</span> <span class="o">*</span> <span class="n">X_o</span><span class="p">,</span>
+        <span class="p">])</span>
+        <span class="n">observation_offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;a&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">X_o</span> <span class="o">*</span> <span class="n">mean_factor</span>
+        <span class="n">noise_variance</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">N_E</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span>
+            <span class="o">+</span> <span class="n">parameters</span><span class="p">[</span><span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span>
+        <span class="p">)</span> <span class="o">*</span> <span class="n">X_o</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">XTX</span>
+
+        <span class="n">prior_draw</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">prior_mean</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">prior_variance</span><span class="p">))</span>
+        <span class="n">prediction_draw</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">observation_offset</span> <span class="o">+</span> <span class="n">observation_vector</span> <span class="o">@</span> <span class="n">prior_draw</span>
+            <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">noise_variance</span><span class="p">)))</span>
+        <span class="n">denominator</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">observation_vector</span> <span class="o">@</span> <span class="p">(</span><span class="n">prior_variance</span> <span class="o">*</span> <span class="n">observation_vector</span><span class="p">)</span>
+            <span class="o">+</span> <span class="n">noise_variance</span><span class="p">)</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="n">prior_variance</span> <span class="o">*</span> <span class="n">observation_vector</span> <span class="o">/</span> <span class="n">denominator</span>
+        <span class="n">conditional_draw</span> <span class="o">=</span> <span class="n">prior_draw</span> <span class="o">+</span> <span class="n">gain</span> <span class="o">*</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pred_o</span> <span class="o">-</span> <span class="n">prediction_draw</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="nb">float</span><span class="p">(</span><span class="n">conditional_draw</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+            <span class="nb">float</span><span class="p">(</span><span class="n">conditional_draw</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+            <span class="n">conditional_draw</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">3</span><span class="p">],</span>
+            <span class="n">conditional_draw</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">4</span><span class="p">],</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reconstruct_posterior_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Attach signed and Gaussian reconstructions to the trace.&quot;&quot;&quot;</span>
+        <span class="n">posterior</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trace</span><span class="o">.</span><span class="n">posterior</span>
+        <span class="n">magnitudes</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">&#39;N_E_magnitude&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+        <span class="n">positive_probabilities</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span>
+            <span class="s1">&#39;N_E_positive_probability&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+        <span class="n">signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+            <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">magnitudes</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">positive_probabilities</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">N_E</span> <span class="o">=</span> <span class="n">signs</span> <span class="o">*</span> <span class="n">magnitudes</span>
+
+        <span class="n">scalar_names</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="s1">&#39;W&#39;</span><span class="p">)</span>
+        <span class="n">vector_names</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">)</span>
+        <span class="n">scalar_values</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">posterior</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">scalar_names</span>
+        <span class="p">}</span>
+        <span class="n">vector_values</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">posterior</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">vector_names</span>
+        <span class="p">}</span>
+
+        <span class="n">alpha_mu_A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">N_E</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+        <span class="n">alpha_mu_Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">N_E</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+        <span class="n">coefficient_draws</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">signed_effect</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">N_E</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+            <span class="n">parameters</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">scalar_values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+            <span class="n">parameters</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">vector_values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">})</span>
+            <span class="n">reconstructed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample_conditional_parameters</span><span class="p">(</span>
+                <span class="n">parameters</span><span class="p">,</span> <span class="n">signed_effect</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+            <span class="n">alpha_mu_A</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">alpha_mu_Y</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">N_b</span><span class="p">,</span> <span class="n">N_d</span> <span class="o">=</span> <span class="n">reconstructed</span>
+            <span class="n">coefficient_draws</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">N_b</span><span class="p">,</span> <span class="n">N_d</span><span class="p">))</span>
+
+        <span class="n">scalar_dims</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">[</span><span class="s1">&#39;N_E_magnitude&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">dims</span>
+        <span class="n">scalar_shape</span> <span class="o">=</span> <span class="n">magnitudes</span><span class="o">.</span><span class="n">shape</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trace</span><span class="o">.</span><span class="n">posterior</span> <span class="o">=</span> <span class="n">posterior</span><span class="o">.</span><span class="n">assign</span><span class="p">({</span>
+            <span class="s1">&#39;N_E&#39;</span><span class="p">:</span> <span class="p">(</span><span class="n">scalar_dims</span><span class="p">,</span> <span class="n">N_E</span><span class="p">),</span>
+            <span class="s1">&#39;alpha_mu_A&#39;</span><span class="p">:</span> <span class="p">(</span><span class="n">scalar_dims</span><span class="p">,</span> <span class="n">alpha_mu_A</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">scalar_shape</span><span class="p">)),</span>
+            <span class="s1">&#39;alpha_mu_Y&#39;</span><span class="p">:</span> <span class="p">(</span><span class="n">scalar_dims</span><span class="p">,</span> <span class="n">alpha_mu_Y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">scalar_shape</span><span class="p">)),</span>
+        <span class="p">})</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">posterior_sign_probabilities</span> <span class="o">=</span> <span class="n">positive_probabilities</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">posterior_coefficient_draws</span> <span class="o">=</span> <span class="n">coefficient_draws</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_sample_conditional_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parameters</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the fixed scalar structural coefficients.&quot;&quot;&quot;</span>
+        <span class="k">del</span> <span class="n">parameters</span><span class="p">,</span> <span class="n">rng</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">]]),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]]),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_sample_prior_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the fixed scalar structural coefficients.&quot;&quot;&quot;</span>
+        <span class="k">del</span> <span class="n">rng</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;b&#39;</span><span class="p">]]),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]]),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_predictive_scm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parameters</span><span class="p">,</span> <span class="n">N_b</span><span class="p">,</span> <span class="n">N_d</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Update the predictive SCM while retaining its fixed intercept.&quot;&quot;&quot;</span>
+        <span class="n">adjusted_parameters</span> <span class="o">=</span> <span class="n">parameters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">adjusted_parameters</span><span class="p">[</span><span class="s1">&#39;alpha_mu_Y&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">adjusted_parameters</span><span class="p">[</span><span class="s1">&#39;alpha_mu_Y&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">[</span><span class="s1">&#39;a&#39;</span><span class="p">])</span>
+        <span class="n">scm_parameters</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">adjusted_parameters</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="s1">&#39;alpha_mu_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_X&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_mu_A&#39;</span><span class="p">,</span>
+                <span class="s1">&#39;alpha_sigma_A&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_mu_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;alpha_sigma_Y&#39;</span><span class="p">,</span> <span class="s1">&#39;N_E&#39;</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">}</span>
+        <span class="n">scm_parameters</span><span class="p">[</span><span class="s1">&#39;N_b&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">N_b</span>
+        <span class="n">scm_parameters</span><span class="p">[</span><span class="s1">&#39;N_d&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">N_d</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">predictive_scm</span><span class="o">.</span><span class="n">update_parameters</span><span class="p">(</span><span class="n">scm_parameters</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reload_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return constructor arguments used when loading a saved model.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;plate_size&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">plate_size</span><span class="p">,</span>
+            <span class="s1">&#39;prior_parameters&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">prior_parameters</span><span class="p">,</span>
+            <span class="s1">&#39;scm_constants&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">scm_constants</span><span class="p">,</span>
+        <span class="p">}</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

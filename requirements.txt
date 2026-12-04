@@ -31,11 +31,13 @@ Pygments==2.19.2
 pymc==5.23.0
 pyparsing==3.2.3
 pytensor==2.31.5
+pytest==9.2.0
 python-dateutil==2.9.0.post0
 pytz==2025.2
 rich==14.0.0
 scikit-learn==1.7.0
 scipy==1.16.0
+seaborn==0.13.2
 setuptools==80.9.0
 six==1.17.0
 threadpoolctl==3.6.0
