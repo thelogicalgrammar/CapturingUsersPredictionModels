@@ -26,10 +26,6 @@ branch, which shares some code with this one.
   model (`A_inf` in the paper) with the structural coefficients N_b/N_d
   marginalized out analytically ("collapsed" likelihood). Base class for
   `single_prediction_no_intercept_agent_model.py`.
-- `agent_model.py`: an earlier, more directly-parameterized formulation of
-  the same agent model (`ScalarAgentModel`/`MultivariateAgentModel`), kept
-  for `tests/validate_agent_model.py`'s cross-check against this file's
-  low-dimensional reduction. Not used by the experiment drivers above.
 - `scm.py`: the data-generating structural causal model (`A_hist`/the true
   generating process for `A_inf`).
 - `distributions.py`: custom PyMC distributions (`FoldedNormal`,
@@ -38,6 +34,9 @@ branch, which shares some code with this one.
   configuration and reproducible-seeding utilities used by both experiment
   drivers and by the SLURM manifest generators.
 - `utils.py`: result-file I/O and plotting helpers.
+- `make_figures.py`: generates the univariate paper figures (per-prior
+  combined figures and the 3x3 grid figure) from the two result CSVs,
+  for both the no-intercept and intercept designs. See "Figures" below.
 - `tests/`: unit tests and manual Monte Carlo validation scripts for the
   various parts of the model.
 
@@ -62,8 +61,18 @@ A few scripts under `tests/` are manual Monte Carlo validations rather than
 pytest cases (they can take a while to run):
 ```
 python -m tests.validate_single_prediction_collapsed --help
-python -m tests.validate_agent_model
 ```
+
+## Figures
+Once `results/fixed_coefficients/univariate_no_intercept.csv` and
+`univariate_intercept.csv` exist (e.g. from the SLURM runs below, merged
+across the array-job output), generate the paper's univariate figures with:
+```
+python make_figures.py
+```
+Figures are written to `./fig/` (created if missing; not tracked in this
+repo, like `results/`). Pass `--no-intercept-csv`/`--intercept-csv` to point
+at result files in a different location.
 
 ## Reproducing the paper's results via SLURM
 The committed results were generated with the **independent-data design**:

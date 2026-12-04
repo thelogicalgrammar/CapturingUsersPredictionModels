@@ -5,7 +5,6 @@ CapturingUsersPredictionModels
    :maxdepth: 2
    :caption: Modules
 
-   modules/agent_model
    modules/scm
    modules/distributions
    modules/experiment
@@ -16,6 +15,7 @@ CapturingUsersPredictionModels
    modules/single_prediction_collapsed_agent_model
    modules/single_prediction_no_intercept_agent_model
    modules/utils
+   modules/make_figures
 
 .. toctree::
    :maxdepth: 1
