@@ -1,25 +1,23 @@
 # Capturing users' prediction models
 
 Code for reproducing the univariate experiments (with and without an OLS
-intercept in the prediction model) from:
+intercept in the prediction model) and the multivariate/dimensionality
+experiments (varying the number of covariates) from:
 
 > Otto Nyberg, Davide Tugnoli, Fausto Carcassi, Giovanni Cinà.
 > **2-Step Agent: How a Bayesian Decision Maker Learns from AI-Decision
 > Support.** NeurIPS 2026. [arXiv:2602.21889](https://arxiv.org/abs/2602.21889)
-
-The multivariate/dimensionality experiments (varying the number of
-covariates) are reported in the same paper but reproduced from a separate
-branch, which shares some code with this one.
 
 ## Package layout
 - `experiment.py`: driver for the univariate experiment **without** an
   intercept in the prediction model (agent model:
   `single_prediction_no_intercept_agent_model.py`). Also usable as a basic
   walk-through of how to run a single experiment.
-- `experiment_dimensionality.py`: driver that also covers the univariate
-  experiment **with** an intercept, when run with `n_covariates=1`
-  (`--experiment-design univariate_intercept`); the rest of this file's
-  functionality (`n_covariates > 1`) belongs to the multivariate branch.
+- `experiment_dimensionality.py`: driver for the intercept prediction model.
+  Covers the univariate experiment with an intercept when run with
+  `n_covariates=1` (`--experiment-design univariate_intercept`), and the
+  multivariate experiment when run with `n_covariates > 1`
+  (`--experiment-design multivariate_intercept`).
 - `experiment_series.py`: convenience wrapper for running a local,
   sequential parameter sweep with `experiment.py` instead of via SLURM.
 - `single_prediction_collapsed_agent_model.py`: the agent's Bayesian update
@@ -62,6 +60,8 @@ pytest cases (they can take a while to run):
 ```
 python -m tests.validate_single_prediction_collapsed --help
 ```
+`tests/test_independent_data_design.py` covers the manifest generator for
+all three designs, including `multivariate_intercept`.
 
 ## Figures
 Once `results/fixed_coefficients/univariate_no_intercept.csv` and
@@ -81,7 +81,7 @@ patient (as opposed to the `experiment.py`/`array_job.sh` quickstart path
 below, which reuses one shared seed per parameter value and still works,
 but isn't what produced the paper's numbers).
 
-1. Generate the two manifests:
+1. Generate the manifests:
    ```
    python slurm/generate_independent_data_parameter_file.py \
        --experiment-design univariate_no_intercept \
@@ -89,15 +89,29 @@ but isn't what produced the paper's numbers).
    python slurm/generate_independent_data_parameter_file.py \
        --experiment-design univariate_intercept \
        --output slurm/tmp/parameters_univariate_intercept.txt
+   python slurm/generate_independent_data_parameter_file.py \
+       --experiment-design multivariate_intercept \
+       --output slurm/tmp/parameters_multivariate_intercept.txt
    ```
-2. Submit both array jobs:
+2. Submit the array jobs:
    ```
    sbatch slurm/array_job_univariate_no_intercept.sh
    sbatch slurm/array_job_univariate_intercept.sh
+   sbatch slurm/array_job_multivariate_intercept.sh
    ```
    Set each script's `#SBATCH --array=` to 1/4 of the number of lines in its
-   manifest, rounded up (3050 for the default 4-prior x 61-deviation x
-   50-replicate grid, i.e. `--array=0-3049`).
+   manifest, rounded up: 3050 for each univariate design's 4-prior x
+   61-deviation x 50-replicate grid (`--array=0-3049`), 2250 for the
+   multivariate design's 4-prior x 9-deviation x 5-k x 50-replicate grid
+   (`--array=0-2249`).
+3. The multivariate design writes one CSV per run under
+   `results/dim_runs/` (rows for different `k` carry different extra
+   columns, so they aren't appended to a shared file). Once all jobs
+   finish, merge them with:
+   ```
+   python slurm/compile_dimensionality_results.py
+   ```
+   producing `results/results_dimensionality.csv`.
 
 ### Simpler, non-reproducing quickstart path
 `generate_parameter_file.py` + `array_job.sh` + `completion_check.py` still
