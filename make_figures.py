@@ -1,11 +1,15 @@
 """
-Generate the univariate paper figures from the committed result schema.
+Generate the paper figures from the committed result schema.
 
-Reads the two result CSVs produced by the independent-data-design runs
-(see README.md) and calls the existing plotting entry points in utils.py:
-a per-prior 3x1 figure (E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid
-figure (mu_X, mu_A, N_E), for each of the no-intercept and intercept
-prediction models.
+Reads the result CSVs produced by the independent-data-design runs (see
+README.md) and calls the existing plotting entry points in utils.py:
+
+- Univariate (no-intercept and intercept): a per-prior 3x1 figure
+  (E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid figure (mu_X, mu_A,
+  N_E).
+- Multivariate (intercept, k > 1): a per-prior posterior-CATE-vs-k figure
+  and a per-prior grid of prior/posterior-CATE-vs-k panels, one panel per
+  scanned prior value.
 
 Output always goes to ./fig/ (hardcoded in utils.py's plotting functions)
 and is not created by this script otherwise, so the directory is created
@@ -36,6 +40,11 @@ def main():
         '--intercept-csv',
         default='results/fixed_coefficients/univariate_intercept.csv',
         help='Results CSV for the intercept design.')
+    parser.add_argument(
+        '--dimensionality-csv',
+        default='results/results_dimensionality.csv',
+        help='Consolidated results CSV for the multivariate design '
+             '(see slurm/compile_dimensionality_results.py).')
     args = parser.parse_args()
 
     Path('./fig').mkdir(exist_ok=True)
@@ -57,6 +66,11 @@ def main():
         utils.plot_combined_grid(
             file_name=file_name, scan=scan_label, threshold=threshold,
             scan_centers=scan_centers, scan_deviations=deviations)
+
+    print('Plotting multivariate_intercept from {}'.format(
+        args.dimensionality_csv))
+    utils.plot_dimensionality(file_name=args.dimensionality_csv)
+    utils.plot_dimensionality_improvement(file_name=args.dimensionality_csv)
 
     print('Figures written to ./fig/')
 

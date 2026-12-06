@@ -88,13 +88,17 @@
              
   <h1>Source code for make_figures</h1><div class="highlight"><pre>
 <span></span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">Generate the univariate paper figures from the committed result schema.</span>
+<span class="sd">Generate the paper figures from the committed result schema.</span>
 
-<span class="sd">Reads the two result CSVs produced by the independent-data-design runs</span>
-<span class="sd">(see README.md) and calls the existing plotting entry points in utils.py:</span>
-<span class="sd">a per-prior 3x1 figure (E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid</span>
-<span class="sd">figure (mu_X, mu_A, N_E), for each of the no-intercept and intercept</span>
-<span class="sd">prediction models.</span>
+<span class="sd">Reads the result CSVs produced by the independent-data-design runs (see</span>
+<span class="sd">README.md) and calls the existing plotting entry points in utils.py:</span>
+
+<span class="sd">- Univariate (no-intercept and intercept): a per-prior 3x1 figure</span>
+<span class="sd">  (E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid figure (mu_X, mu_A,</span>
+<span class="sd">  N_E).</span>
+<span class="sd">- Multivariate (intercept, k &gt; 1): a per-prior posterior-CATE-vs-k figure</span>
+<span class="sd">  and a per-prior grid of prior/posterior-CATE-vs-k panels, one panel per</span>
+<span class="sd">  scanned prior value.</span>
 
 <span class="sd">Output always goes to ./fig/ (hardcoded in utils.py&#39;s plotting functions)</span>
 <span class="sd">and is not created by this script otherwise, so the directory is created</span>
@@ -127,6 +131,11 @@
         <span class="s1">&#39;--intercept-csv&#39;</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="s1">&#39;results/fixed_coefficients/univariate_intercept.csv&#39;</span><span class="p">,</span>
         <span class="n">help</span><span class="o">=</span><span class="s1">&#39;Results CSV for the intercept design.&#39;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s1">&#39;--dimensionality-csv&#39;</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="s1">&#39;results/results_dimensionality.csv&#39;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s1">&#39;Consolidated results CSV for the multivariate design &#39;</span>
+             <span class="s1">&#39;(see slurm/compile_dimensionality_results.py).&#39;</span><span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 
     <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;./fig&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -148,6 +157,11 @@
         <span class="n">utils</span><span class="o">.</span><span class="n">plot_combined_grid</span><span class="p">(</span>
             <span class="n">file_name</span><span class="o">=</span><span class="n">file_name</span><span class="p">,</span> <span class="n">scan</span><span class="o">=</span><span class="n">scan_label</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span>
             <span class="n">scan_centers</span><span class="o">=</span><span class="n">scan_centers</span><span class="p">,</span> <span class="n">scan_deviations</span><span class="o">=</span><span class="n">deviations</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Plotting multivariate_intercept from </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">dimensionality_csv</span><span class="p">))</span>
+    <span class="n">utils</span><span class="o">.</span><span class="n">plot_dimensionality</span><span class="p">(</span><span class="n">file_name</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">dimensionality_csv</span><span class="p">)</span>
+    <span class="n">utils</span><span class="o">.</span><span class="n">plot_dimensionality_improvement</span><span class="p">(</span><span class="n">file_name</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">dimensionality_csv</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Figures written to ./fig/&#39;</span><span class="p">)</span></div>
 

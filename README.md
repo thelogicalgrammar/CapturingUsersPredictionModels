@@ -64,15 +64,17 @@ python -m tests.validate_single_prediction_collapsed --help
 all three designs, including `multivariate_intercept`.
 
 ## Figures
-Once `results/fixed_coefficients/univariate_no_intercept.csv` and
-`univariate_intercept.csv` exist (e.g. from the SLURM runs below, merged
-across the array-job output), generate the paper's univariate figures with:
+Once `results/fixed_coefficients/univariate_no_intercept.csv`,
+`univariate_intercept.csv`, and `results/results_dimensionality.csv` exist
+(from the SLURM runs below; the first two merged across the array-job
+output, the last via `compile_dimensionality_results.py`), generate all of
+the paper's figures with:
 ```
 python make_figures.py
 ```
 Figures are written to `./fig/` (created if missing; not tracked in this
-repo, like `results/`). Pass `--no-intercept-csv`/`--intercept-csv` to point
-at result files in a different location.
+repo, like `results/`). Pass `--no-intercept-csv`/`--intercept-csv`/
+`--dimensionality-csv` to point at result files in a different location.
 
 ## Reproducing the paper's results via SLURM
 The committed results were generated with the **independent-data design**:

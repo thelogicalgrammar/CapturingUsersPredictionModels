@@ -94,12 +94,17 @@
              
   <section id="module-make_figures">
 <span id="figure-generation"></span><h1>Figure Generation<a class="headerlink" href="#module-make_figures" title="Link to this heading"></a></h1>
-<p>Generate the univariate paper figures from the committed result schema.</p>
-<p>Reads the two result CSVs produced by the independent-data-design runs
-(see README.md) and calls the existing plotting entry points in utils.py:
-a per-prior 3x1 figure (E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid
-figure (mu_X, mu_A, N_E), for each of the no-intercept and intercept
-prediction models.</p>
+<p>Generate the paper figures from the committed result schema.</p>
+<p>Reads the result CSVs produced by the independent-data-design runs (see
+README.md) and calls the existing plotting entry points in utils.py:</p>
+<ul class="simple">
+<li><p>Univariate (no-intercept and intercept): a per-prior 3x1 figure
+(E[Y|do(A)], CATE, Y outcome boxplot) and a 3x3 grid figure (mu_X, mu_A,
+N_E).</p></li>
+<li><p>Multivariate (intercept, k &gt; 1): a per-prior posterior-CATE-vs-k figure
+and a per-prior grid of prior/posterior-CATE-vs-k panels, one panel per
+scanned prior value.</p></li>
+</ul>
 <p>Output always goes to ./fig/ (hardcoded in utils.py’s plotting functions)
 and is not created by this script otherwise, so the directory is created
 here if missing.</p>
