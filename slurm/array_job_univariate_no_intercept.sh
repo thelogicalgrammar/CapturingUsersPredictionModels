@@ -17,6 +17,19 @@
 # Each manifest line is "param value k replicate scaling deviation"; k and
 # scaling are always 1 and 1k for this design and are not passed on, since
 # experiment.py's --experiment-design mode only supports univariate (k=1).
+#
+# Output goes to results/univariate_no_intercept_runs/ (one CSV per run,
+# not appended to a shared file). Using a design-specific output directory
+# matters here: both this design and univariate_intercept build per-run
+# filenames from param/value/replicate alone (no design prefix), so writing
+# both to the shared ./results/ default would collide. Merge once all jobs
+# finish with slurm/compile_dimensionality_results.py (it only
+# globs+concatenates, so it works unchanged on any per-run output
+# directory, not just the multivariate design):
+#
+#   python slurm/compile_dimensionality_results.py \
+#       --runs-dir results/univariate_no_intercept_runs \
+#       --output results/fixed_coefficients/univariate_no_intercept.csv
 
 # Load suitable modules
 module purge
@@ -49,7 +62,8 @@ for i in {0..3}; do
             --experiment-design univariate_no_intercept \
             --base-seed 6 \
             --scan-deviation "$DEVIATION" \
-            --replicate "$REPLICATE" &
+            --replicate "$REPLICATE" \
+            --output-dir ~/CapturingUsersPredictionModels/results/univariate_no_intercept_runs &
     fi
 done
 

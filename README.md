@@ -106,14 +106,89 @@ but isn't what produced the paper's numbers).
    61-deviation x 50-replicate grid (`--array=0-3049`), 2250 for the
    multivariate design's 4-prior x 9-deviation x 5-k x 50-replicate grid
    (`--array=0-2249`).
-3. The multivariate design writes one CSV per run under
-   `results/dim_runs/` (rows for different `k` carry different extra
-   columns, so they aren't appended to a shared file). Once all jobs
-   finish, merge them with:
+3. All three designs write one CSV per run (not appended to a shared
+   file — see each array-job script's `--output-dir`: `results/
+   univariate_no_intercept_runs`, `results/univariate_intercept_runs`,
+   `results/dim_runs`). Keeping these separate matters: the no-intercept
+   and intercept designs build per-run filenames from param/value/replicate
+   alone (no design prefix), and the intercept and multivariate designs
+   share the same driver (`experiment_dimensionality.py`), so writing any
+   two of them to the same directory either collides or mixes designs
+   together. Once a design's jobs finish, merge its per-run CSVs with
+   `slurm/compile_dimensionality_results.py` (it only globs and
+   concatenates `results_*.csv` files, so it works unchanged for any
+   design's output directory):
    ```
-   python slurm/compile_dimensionality_results.py
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/univariate_no_intercept_runs \
+       --output results/fixed_coefficients/univariate_no_intercept.csv
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/univariate_intercept_runs \
+       --output results/fixed_coefficients/univariate_intercept.csv
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/dim_runs \
+       --output results/results_dimensionality.csv
    ```
-   producing `results/results_dimensionality.csv`.
+
+### Mini-validation: a small cluster smoke test
+`slurm/array_job_mini_validation_*.sh` run a much smaller grid through the
+same code path as the full reproduction above (5 deviations spanning each
+design's range, all 4 parameters, 10 replicates for the univariate designs
+or all 5 `n_covariates` values x 2 replicates for the multivariate design —
+200 runs each, 600 total), meant for a quick independent check that this
+branch's code still produces results consistent with the full archived
+results, not to reproduce the paper's figures.
+
+1. Generate the manifests:
+   ```
+   python slurm/generate_independent_data_parameter_file.py \
+       --experiment-design univariate_no_intercept \
+       --output slurm/tmp/mini_validation_no_intercept.txt \
+       --deviations -30 -15 0 15 30 --replicates 0-9
+   python slurm/generate_independent_data_parameter_file.py \
+       --experiment-design univariate_intercept \
+       --output slurm/tmp/mini_validation_intercept.txt \
+       --deviations -30 -15 0 15 30 --replicates 0-9
+   python slurm/generate_independent_data_parameter_file.py \
+       --experiment-design multivariate_intercept \
+       --output slurm/tmp/mini_validation_multivariate.txt \
+       --deviations -20 -10 0 10 20 --n-covariates 2 4 8 16 32 \
+       --replicates 0-1
+   ```
+2. Submit the array jobs (each is `--array=0-49`, i.e. 200 runs / 4 per
+   task):
+   ```
+   sbatch slurm/array_job_mini_validation_no_intercept.sh
+   sbatch slurm/array_job_mini_validation_intercept.sh
+   sbatch slurm/array_job_mini_validation_multivariate.sh
+   ```
+3. Merge each design's per-run output (written under
+   `results/mini_validation/<design>/`) with `compile_dimensionality_
+   results.py`, same as the full-scale runs:
+   ```
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/mini_validation/univariate_no_intercept \
+       --output results/mini_validation/univariate_no_intercept.csv
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/mini_validation/univariate_intercept \
+       --output results/mini_validation/univariate_intercept.csv
+   python slurm/compile_dimensionality_results.py \
+       --runs-dir results/mini_validation/multivariate_intercept \
+       --output results/mini_validation/multivariate_intercept.csv
+   ```
+4. Visually compare each merged file against the full archived results for
+   the same design (kept outside this branch, since `results/` isn't
+   tracked here) with `slurm/plot_mini_validation_check.py`:
+   ```
+   python slurm/plot_mini_validation_check.py \
+       --experiment-design univariate_no_intercept \
+       --mini-csv results/mini_validation/univariate_no_intercept.csv \
+       --reference-csv path/to/fixed_coefficients/univariate_no_intercept.csv \
+       --output fig/mini_validation_univariate_no_intercept.png
+   ```
+   One subplot per (parameter, `n_covariates`) combination; the mini-run
+   points (red stars) should fall on the reference curve. Drop
+   `--reference-csv` to just plot the fresh points on their own.
 
 ### Simpler, non-reproducing quickstart path
 `generate_parameter_file.py` + `array_job.sh` + `completion_check.py` still

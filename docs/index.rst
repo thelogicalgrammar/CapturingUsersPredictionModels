@@ -26,3 +26,4 @@ CapturingUsersPredictionModels
    modules/generate_parameter_file_dimensionality
    modules/generate_independent_data_parameter_file
    modules/compile_dimensionality_results
+   modules/plot_mini_validation_check
