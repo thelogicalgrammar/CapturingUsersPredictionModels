@@ -1,0 +1,557 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Single-Prediction Collapsed Agent Model &mdash; CapturingUsersPredictionModels 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Single-Prediction No-Intercept Agent Model" href="single_prediction_no_intercept_agent_model.html" />
+    <link rel="prev" title="Dimensionality Experiment" href="experiment_dimensionality.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            CapturingUsersPredictionModels
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Modules</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="scm.html">Structural Causal Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributions.html">Custom Distributions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment.html">Experiment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment_series.html">Experiment Series</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment_randomness.html">Experiment Randomness</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dimensionality_config.html">Dimensionality Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment_dimensionality.html">Dimensionality Experiment</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Single-Prediction Collapsed Agent Model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.get_prior_CATE_mu"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.get_prior_CATE_mu()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.load_agent_model"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.load_agent_model()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_parameter_summaries"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.posterior_parameter_summaries()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_posterior_predictive()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_prior_predictive()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.save_agent_model"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.save_agent_model()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.trace_diagnostics"><code class="docutils literal notranslate"><span class="pre">SinglePredictionCollapsedAgentModel.trace_diagnostics()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#single_prediction_collapsed_agent_model.printing_callback"><code class="docutils literal notranslate"><span class="pre">printing_callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="single_prediction_no_intercept_agent_model.html">Single-Prediction No-Intercept Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="make_figures.html">Figure Generation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">SLURM Scripts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="completion_check.html">Completion Check</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generate_parameter_file.html">Generate Parameter File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generate_parameter_file_dimensionality.html">Generate Dimensionality Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generate_independent_data_parameter_file.html">Generate Independent-Data Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compile_dimensionality_results.html">Compile Dimensionality Results</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">CapturingUsersPredictionModels</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Single-Prediction Collapsed Agent Model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/modules/single_prediction_collapsed_agent_model.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-single_prediction_collapsed_agent_model">
+<span id="single-prediction-collapsed-agent-model"></span><h1>Single-Prediction Collapsed Agent Model<a class="headerlink" href="#module-single_prediction_collapsed_agent_model" title="Link to this heading"></a></h1>
+<p>Single-prediction collapsed Bayesian agent model.</p>
+<p>This is a further reduction of <code class="xref py py-class docutils literal notranslate"><span class="pre">agent_model.MultivariateAgentModel</span></code>
+for the case where the agent observes a single scalar prediction <code class="docutils literal notranslate"><span class="pre">pred_o</span></code> for
+a single observed feature vector <code class="docutils literal notranslate"><span class="pre">X_o</span></code>. Under independent Gaussian priors,
+the coefficient vectors N_b and N_d and the population means alpha_mu_A and
+alpha_mu_Y are marginalized analytically. The sign of N_E is also summed out:
+NUTS samples only U = abs(N_E), while both signed branches are evaluated in
+the likelihood.</p>
+<p>The reduced-plate auxiliary variables (s, W, g, h) of the multivariate model are
+replaced by two scalar auxiliaries (R, T), constant in both the plate size n and
+the number of covariates k. Conditional on
+<span class="math notranslate nohighlight">\(U=|N_E|\)</span>, R, T, the remaining scale parameters, and X_o, the observed
+prediction follows an exact two-component Gaussian mixture. For sign
+<span class="math notranslate nohighlight">\(s\in\{-1,+1\}\)</span>, the branch mean is</p>
+<p><span class="math notranslate nohighlight">\(M_s=m_Y+su\,m_A+x^\top(m_b+su\,m_d)\)</span>,</p>
+<p>and its variance is</p>
+<p><span class="math notranslate nohighlight">\(W_s=v_Y+u^2v_A+\sum_jx_j^2(v_{b,j}+u^2v_{d,j})
++(u^2\alpha_{A_\sigma}^2+\alpha_{Y_\sigma}^2)(1/n+R/T)\)</span>.</p>
+<p>The mixture weights retain both branches of the normal prior on N_E, so no
+independence between sign and magnitude is assumed. The coefficient-prior
+cross term is absent because this class assumes independent N_b and N_d.
+The auxiliary R has the exact law</p>
+<p><span class="math notranslate nohighlight">\(n R \sim \chi'^2_k(\lambda)\)</span>,
+<span class="math notranslate nohighlight">\(\lambda = n \Delta_X^2\)</span>,</p>
+<p>with <span class="math notranslate nohighlight">\(\Delta_X^2 := (X^o - \vec{\alpha}_{X\mu})^\top D_X^{-2}
+(X^o - \vec{\alpha}_{X\mu})\)</span>. For <span class="math notranslate nohighlight">\(k &gt; 1\)</span>, R is drawn from the
+native non-central chi-squared in <a class="reference internal" href="distributions.html#module-distributions" title="distributions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">distributions</span></code></a>. For <span class="math notranslate nohighlight">\(k = 1\)</span>, the
+equivalent signed Cochran construction is used instead:</p>
+<p><span class="math notranslate nohighlight">\(R = (\delta_X + G_R / \sqrt{n})^2\)</span>,</p>
+<p>where
+<span class="math notranslate nohighlight">\(\delta_X = (X^o - \alpha_{X\mu}) / \alpha_{X\sigma}\)</span> and
+<span class="math notranslate nohighlight">\(G_R \sim \mathcal{N}(0, 1)\)</span>. Thus
+<span class="math notranslate nohighlight">\(nR = (\sqrt{n}\delta_X + G_R)^2\)</span> has exactly the required
+<span class="math notranslate nohighlight">\(\chi'^2_1(n\delta_X^2)\)</span> law while avoiding direct sampling at the
+singular boundary of a one-degree-of-freedom chi-squared distribution. The
+number of sampled plate primitives remains two (G_R and T for k = 1; the
+non-central chi-squared and T for k &gt; 1), independent of k and n.</p>
+<p>The signed N_E, alpha_mu_A, alpha_mu_Y, N_b, and N_d are reconstructed jointly
+after sampling. Once the sign is drawn, their conditional distribution is
+Gaussian, so Matheron’s rule gives exact draws for predictive summaries and
+do(A) outcomes. CATE moments are Rao–Blackwellized over both signs.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">single_prediction_collapsed_agent_model.</span></span><span class="sig-name descname"><span class="pre">SinglePredictionCollapsedAgentModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_covariates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plate_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Bayesian agent model for the single-prediction collapsed likelihood.</p>
+<p>The class assumes independent Gaussian priors for N_b, N_d, alpha_mu_A,
+and alpha_mu_Y. These quantities and the sign of N_E are marginalized
+analytically. PyMC samples the magnitude of N_E, the remaining population
+parameters, and the two scalar auxiliaries (R, T).</p>
+<p>The model always assumes an OLS predictive model with intercept, and is
+specific to a single observed prediction: it does not extend, in this form,
+to more than one prediction. Because the CATE depends only on N_E, the
+prior and posterior CATE are obtained from signed N_E. The marginalized
+variables are recovered jointly from their exact conditional posterior for
+predictive summaries and expected-outcome helpers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_covariates</strong> (<em>int</em>) – Number of covariates k (dimension of X).</p></li>
+<li><p><strong>plate_size</strong> (<em>int</em>) – Size of the plate (number of i.i.d. samples used to
+train the predictive model). Must be larger than n_covariates.</p></li>
+<li><p><strong>prior_parameters</strong> (<em>dict</em>) – Dictionary with parameters for the prior
+distributions. If None, defaults are used. Vector-valued entries
+accept a scalar (broadcast to length k) or an array of length k.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.get_prior_CATE_mu">
+<span class="sig-name descname"><span class="pre">get_prior_CATE_mu</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A1_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A0_treatment</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.get_prior_CATE_mu"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.get_prior_CATE_mu" title="Link to this definition"></a></dt>
+<dd><p>Return the prior mean of the CATE-distribution. Under the collapsed
+model the treatment effect only depends on N_E and the size of the
+treatments.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A1_treatment</strong> (<em>float</em>) – Dosage value of higher dose treatment.</p></li>
+<li><p><strong>A0_treatment</strong> (<em>float</em>) – Dosage value of lower dose treatment.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.load_agent_model">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load_agent_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'single_prediction_collapsed_agent_model'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'./saved_models/'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.load_agent_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.load_agent_model" title="Link to this definition"></a></dt>
+<dd><p>Load a saved single-prediction collapsed agent model.</p>
+<p>The configuration is loaded with joblib and the PyMC model is
+reconstructed by re-running <code class="docutils literal notranslate"><span class="pre">__init__</span></code>. The trace and prior samples
+are loaded from their NetCDF files if present.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_name</strong> (<em>str</em>) – Base filename without extension. Expects to find
+<code class="docutils literal notranslate"><span class="pre">{file_name}.joblib</span></code> and, optionally, <code class="docutils literal notranslate"><span class="pre">{file_name}_trace.nc</span></code>
+and <code class="docutils literal notranslate"><span class="pre">{file_name}_prior_samples.nc</span></code>.</p></li>
+<li><p><strong>folder</strong> (<em>str</em>) – Folder the model is saved in.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The loaded agent model.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel" title="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel">SinglePredictionCollapsedAgentModel</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability">
+<span class="sig-name descname"><span class="pre">posterior_negative_sign_probability</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_negative_sign_probability" title="Link to this definition"></a></dt>
+<dd><p>Return the posterior probability that N_E is negative.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_parameter_summaries">
+<span class="sig-name descname"><span class="pre">posterior_parameter_summaries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.posterior_parameter_summaries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.posterior_parameter_summaries" title="Link to this definition"></a></dt>
+<dd><p>Compute mean, std, skewness, and kurtosis of the posterior samples
+for each population parameter, in the same key format as
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">agent_model.AgentModel.posterior_parameter_summaries()</span></code>, so that
+experiment drivers can use the two model classes interchangeably.</p>
+<p>Sampled population parameters are summarized directly. N_E moments are
+Rao–Blackwellized over the exact conditional sign probabilities.
+alpha_mu_A, alpha_mu_Y, N_b, and N_d are summarized from their coherent
+conditional reconstruction, so the returned moments describe the same
+posterior as an explicit model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rng</strong> – Seed or initialized generator for the coefficient
+reconstruction (reused if draws are already cached).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">param_&lt;name&gt;_&lt;moment&gt;</span></code> (scalar or k = 1) or
+<code class="docutils literal notranslate"><span class="pre">param_&lt;name&gt;_&lt;dim&gt;_&lt;moment&gt;</span></code> (k &gt; 1) entries.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pred_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tune</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_accept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.85</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chains</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_treedepth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'jitter+adapt_diag'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample" title="Link to this definition"></a></dt>
+<dd><p>Sample from the posterior given observed data.
+Stores the latest trace in self.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>X_o</strong> (<em>np.ndarray</em>) – Observed feature vector of length k.</p></li>
+<li><p><strong>pred_o</strong> (<em>float</em>) – Observed scalar prediction for X_o.</p></li>
+<li><p><strong>draws</strong> (<em>int</em>) – Size of sample to draw from the posterior.</p></li>
+<li><p><strong>tune</strong> (<em>int</em>) – Number of tuning (warmup) iterations.</p></li>
+<li><p><strong>target_accept</strong> (<em>float</em>) – Target acceptance probability for NUTS.</p></li>
+<li><p><strong>chains</strong> (<em>int</em>) – Number of chains to sample.</p></li>
+<li><p><strong>max_treedepth</strong> (<em>int</em>) – Maximum tree depth for NUTS.</p></li>
+<li><p><strong>init</strong> (<em>str</em>) – Initialization method passed to pm.sample.</p></li>
+<li><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive">
+<span class="sig-name descname"><span class="pre">sample_posterior_predictive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_posterior_predictive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive" title="Link to this definition"></a></dt>
+<dd><p>This method generates a sample from the agent’s posterior beliefs.
+Using the trace stored in self, it reconstructs the marginalized
+coefficient vectors from their conditional Gaussian for each posterior
+draw, replaces the parameter values in the internal predictive SCM,
+and draws a posterior predictive sample from it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">A,</span> <span class="pre">Y,</span> <span class="pre">mu_Y_cond,</span> <span class="pre">std_Y_cond)</span></code> sample per draw.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE">
+<span class="sig-name descname"><span class="pre">sample_posterior_predictive_CATE</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A1_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A0_treatment</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_CATE" title="Link to this definition"></a></dt>
+<dd><p>This method returns a sample from the posterior CATE-distribution, and
+its sample mean and standard deviation. Under the collapsed model the
+CATE depends only on N_E, so it is the posterior draws of N_E multiplied
+by <code class="docutils literal notranslate"><span class="pre">A1_treatment</span> <span class="pre">-</span> <span class="pre">A0_treatment</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A1_treatment</strong> (<em>float</em>) – Dosage value of higher dose treatment.</p></li>
+<li><p><strong>A0_treatment</strong> (<em>float</em>) – Dosage value of lower dose treatment.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(CATE_samples,</span> <span class="pre">CATE_mean,</span> <span class="pre">CATE_std)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A">
+<span class="sig-name descname"><span class="pre">sample_posterior_predictive_do_A</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_do_A" title="Link to this definition"></a></dt>
+<dd><p>Method for estimating the outcome for a patient with features X based
+on the agent’s posterior beliefs. Draws one potential outcome for
+every draw in the trace, reusing the reconstructed coefficient vectors
+for the current trace.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>X</strong> (<em>np.array</em>) – Feature vector of length k to condition on.</p></li>
+<li><p><strong>A_treatment</strong> (<em>float</em>) – Fixed treatment value.</p></li>
+<li><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(potential_outcomes,</span> <span class="pre">do_A_mean,</span> <span class="pre">do_A_std)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries">
+<span class="sig-name descname"><span class="pre">sample_posterior_predictive_summaries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_posterior_predictive_summaries" title="Link to this definition"></a></dt>
+<dd><p>Method that estimates the mean, standard deviation, skewness, and
+kurtosis of the variables X, A, and Y in the posterior predictive
+samples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility. Used only if posterior predictive samples
+were not drawn earlier.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Summary statistics keyed by <code class="docutils literal notranslate"><span class="pre">post_&lt;var&gt;_&lt;moment&gt;</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive">
+<span class="sig-name descname"><span class="pre">sample_prior_predictive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_prior_predictive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive" title="Link to this definition"></a></dt>
+<dd><p>Method for sampling from the distribution based on the agent’s prior
+beliefs. For every draw of the predictive parameters from the prior,
+the marginalized coefficient vectors are drawn from their priors, the
+internal predictive SCM is updated, and one (X, A, Y) sample is
+generated from it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>draws</strong> (<em>int</em>) – Size of sample to draw.</p></li>
+<li><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One <code class="docutils literal notranslate"><span class="pre">[X,</span> <span class="pre">A,</span> <span class="pre">Y]</span></code> triple per draw.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE">
+<span class="sig-name descname"><span class="pre">sample_prior_predictive_CATE</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A1_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A0_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_CATE" title="Link to this definition"></a></dt>
+<dd><p>This method returns a sample from the prior CATE-distribution, and its
+sample mean and standard deviation. Under the collapsed model the CATE
+depends only on N_E, so it is obtained from the prior draws of N_E
+multiplied by <code class="docutils literal notranslate"><span class="pre">A1_treatment</span> <span class="pre">-</span> <span class="pre">A0_treatment</span></code>. It does not require
+conditioning on X. The prior draws are shared with the other prior
+predictive methods.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A1_treatment</strong> (<em>float</em>) – Dosage value of higher dose treatment.</p></li>
+<li><p><strong>A0_treatment</strong> (<em>float</em>) – Dosage value of lower dose treatment.</p></li>
+<li><p><strong>draws</strong> (<em>int</em>) – Size of sample to draw if prior samples are drawn
+here.</p></li>
+<li><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(CATE_samples,</span> <span class="pre">CATE_mean,</span> <span class="pre">CATE_std)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A">
+<span class="sig-name descname"><span class="pre">sample_prior_predictive_do_A</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A_treatment</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_do_A" title="Link to this definition"></a></dt>
+<dd><p>Method for estimating the outcome for a patient with features X based
+on the agent’s prior beliefs. Draws one potential outcome for every
+prior draw, reusing the coefficient vectors drawn with the prior
+samples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>X</strong> (<em>np.array</em>) – Feature vector of length k to condition on.</p></li>
+<li><p><strong>A_treatment</strong> (<em>float</em>) – Fixed treatment value.</p></li>
+<li><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(do_A_samples,</span> <span class="pre">do_A_mean,</span> <span class="pre">do_A_std)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries">
+<span class="sig-name descname"><span class="pre">sample_prior_predictive_summaries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.sample_prior_predictive_summaries" title="Link to this definition"></a></dt>
+<dd><p>Method that estimates the mean, standard deviation, skewness, and
+kurtosis of the variables X, A, and Y in the prior predictive samples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rng</strong> – Seed or initialized random number generator for
+reproducibility. Used only if prior samples were not drawn
+earlier.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Summary statistics keyed by <code class="docutils literal notranslate"><span class="pre">pri_&lt;var&gt;_&lt;moment&gt;</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.save_agent_model">
+<span class="sig-name descname"><span class="pre">save_agent_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'single_prediction_collapsed_agent_model'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'./saved_models/'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.save_agent_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.save_agent_model" title="Link to this definition"></a></dt>
+<dd><p>Save the agent model configuration and available samples.</p>
+<p>The trace and prior samples are written separately with ArviZ
+(NetCDF), and the rest of the configuration is pickled with joblib.
+The PyMC model, trace, and prior samples are temporarily detached
+before pickling and restored afterwards.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_name</strong> (<em>str</em>) – Base filename without extension. Creates
+<code class="docutils literal notranslate"><span class="pre">{file_name}.joblib</span></code> and, when available,
+<code class="docutils literal notranslate"><span class="pre">{file_name}_trace.nc</span></code> and <code class="docutils literal notranslate"><span class="pre">{file_name}_prior_samples.nc</span></code>.</p></li>
+<li><p><strong>folder</strong> (<em>str</em>) – Folder to save the model into.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.trace_diagnostics">
+<span class="sig-name descname"><span class="pre">trace_diagnostics</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#SinglePredictionCollapsedAgentModel.trace_diagnostics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.SinglePredictionCollapsedAgentModel.trace_diagnostics" title="Link to this definition"></a></dt>
+<dd><p>Return basic sampler diagnostics for the current posterior trace.</p>
+<p>Diagnostics cover the variables explored directly by NUTS and the
+deterministic quantities that drive the CATE and reduced likelihood.
+A deterministic component that is exactly constant is omitted because
+its R-hat and ESS are undefined but it has no Monte Carlo error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">max_rhat</span></code>, <code class="docutils literal notranslate"><span class="pre">min_ess_bulk</span></code>, <code class="docutils literal notranslate"><span class="pre">min_ess_tail</span></code> (computed
+with ArviZ), and <code class="docutils literal notranslate"><span class="pre">n_divergences</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="single_prediction_collapsed_agent_model.printing_callback">
+<span class="sig-prename descclassname"><span class="pre">single_prediction_collapsed_agent_model.</span></span><span class="sig-name descname"><span class="pre">printing_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/single_prediction_collapsed_agent_model.html#printing_callback"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#single_prediction_collapsed_agent_model.printing_callback" title="Link to this definition"></a></dt>
+<dd><p>Function for debugging pymc-sampling.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="experiment_dimensionality.html" class="btn btn-neutral float-left" title="Dimensionality Experiment" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="single_prediction_no_intercept_agent_model.html" class="btn btn-neutral float-right" title="Single-Prediction No-Intercept Agent Model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

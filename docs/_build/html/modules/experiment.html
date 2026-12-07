@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Experiment Series" href="experiment_series.html" />
-    <link rel="prev" title="Structural Causal Model" href="scm.html" /> 
+    <link rel="prev" title="Custom Distributions" href="distributions.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,19 +44,28 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Modules</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="agent_model.html">Agent Model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="scm.html">Structural Causal Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributions.html">Custom Distributions</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Experiment</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#experiment.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="experiment_series.html">Experiment Series</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment_randomness.html">Experiment Randomness</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dimensionality_config.html">Dimensionality Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="experiment_dimensionality.html">Dimensionality Experiment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single_prediction_collapsed_agent_model.html">Single-Prediction Collapsed Agent Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single_prediction_no_intercept_agent_model.html">Single-Prediction No-Intercept Agent Model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="make_figures.html">Figure Generation</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">SLURM Scripts</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="completion_check.html">Completion Check</a></li>
 <li class="toctree-l1"><a class="reference internal" href="generate_parameter_file.html">Generate Parameter File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generate_parameter_file_dimensionality.html">Generate Dimensionality Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generate_independent_data_parameter_file.html">Generate Independent-Data Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compile_dimensionality_results.html">Compile Dimensionality Results</a></li>
 </ul>
 
         </div>
@@ -101,7 +110,7 @@ use 72kg as the feature of the observed patient.</p>
 Could perhaps implement support for changing plate size and SCM parameters</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="experiment.main">
-<span class="sig-prename descclassname"><span class="pre">experiment.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent_priors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modified_prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A1_treatment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A0_treatment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plate_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_noise_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'N_E':</span> <span class="pre">1.0,</span> <span class="pre">'alpha_mu_A':</span> <span class="pre">2,</span> <span class="pre">'alpha_mu_X':</span> <span class="pre">80,</span> <span class="pre">'alpha_mu_Y':</span> <span class="pre">0.0,</span> <span class="pre">'alpha_sigma_A':</span> <span class="pre">1.0,</span> <span class="pre">'alpha_sigma_X':</span> <span class="pre">10,</span> <span class="pre">'alpha_sigma_Y':</span> <span class="pre">0.1}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_constants</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'a':</span> <span class="pre">12.0,</span> <span class="pre">'b':</span> <span class="pre">-0.1,</span> <span class="pre">'d':</span> <span class="pre">0.125}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter_descriptions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'agent_priors':</span> <span class="pre">'Default',</span> <span class="pre">'scm_constants':</span> <span class="pre">'Default',</span> <span class="pre">'scm_noise_parameters':</span> <span class="pre">'Default'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/experiment.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#experiment.main" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">experiment.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X_o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent_priors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modified_prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A1_treatment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A0_treatment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plate_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_noise_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'N_E':</span> <span class="pre">1.0,</span> <span class="pre">'alpha_mu_A':</span> <span class="pre">2,</span> <span class="pre">'alpha_mu_X':</span> <span class="pre">80,</span> <span class="pre">'alpha_mu_Y':</span> <span class="pre">0.0,</span> <span class="pre">'alpha_sigma_A':</span> <span class="pre">1.0,</span> <span class="pre">'alpha_sigma_X':</span> <span class="pre">10,</span> <span class="pre">'alpha_sigma_Y':</span> <span class="pre">0.1}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_constants</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'a':</span> <span class="pre">12.0,</span> <span class="pre">'b':</span> <span class="pre">-0.1,</span> <span class="pre">'d':</span> <span class="pre">0.125}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter_descriptions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'agent_priors':</span> <span class="pre">'Default',</span> <span class="pre">'scm_constants':</span> <span class="pre">'Default',</span> <span class="pre">'scm_noise_parameters':</span> <span class="pre">'Default'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'./results'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'results.csv'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refuse_overwrite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/experiment.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#experiment.main" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -119,6 +128,13 @@ decision support model.</p></li>
 <li><p><strong>scm_noise_parameters</strong> (<em>dict</em>) – Dict with keys needed in SCM-class.</p></li>
 <li><p><strong>scm_constants</strong> (<em>dict</em>) – Constants defining the relationships in the SCM.</p></li>
 <li><p><strong>rng</strong> (<em>int</em><em> or </em><em>rng</em>) – Seed or rng for reproducibility.</p></li>
+<li><p><strong>data_rng</strong> – Independent seed or generator for the historical dataset.</p></li>
+<li><p><strong>sampler_settings</strong> (<em>dict</em><em> or </em><em>None</em>) – Explicit NUTS settings.</p></li>
+<li><p><strong>output_dir</strong> (<em>str</em><em> or </em><em>pathlib.Path</em>) – Result directory.</p></li>
+<li><p><strong>output_file</strong> (<em>str</em>) – Result CSV name.</p></li>
+<li><p><strong>result_metadata</strong> (<em>dict</em><em> or </em><em>None</em>) – Additional result provenance.</p></li>
+<li><p><strong>plot_pair</strong> (<em>bool</em>) – Whether to write the posterior pair plot.</p></li>
+<li><p><strong>refuse_overwrite</strong> (<em>bool</em>) – Atomically reject an existing result file.</p></li>
 </ul>
 </dd>
 </dl>
@@ -130,7 +146,7 @@ decision support model.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="scm.html" class="btn btn-neutral float-left" title="Structural Causal Model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="distributions.html" class="btn btn-neutral float-left" title="Custom Distributions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="experiment_series.html" class="btn btn-neutral float-right" title="Experiment Series" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
