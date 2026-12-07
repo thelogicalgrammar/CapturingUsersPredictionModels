@@ -32,9 +32,7 @@ experiments (varying the number of covariates) from:
   configuration and reproducible-seeding utilities used by both experiment
   drivers and by the SLURM manifest generators.
 - `utils.py`: result-file I/O and plotting helpers.
-- `make_figures.py`: generates the univariate paper figures (per-prior
-  combined figures and the 3x3 grid figure) from the two result CSVs,
-  for both the no-intercept and intercept designs. See "Figures" below.
+- `make_figures.py`: plots the univariate and multivariate results.
 - `tests/`: unit tests and manual Monte Carlo validation scripts for the
   various parts of the model.
 
@@ -67,8 +65,7 @@ all three designs, including `multivariate_intercept`.
 Once `results/fixed_coefficients/univariate_no_intercept.csv`,
 `univariate_intercept.csv`, and `results/results_dimensionality.csv` exist
 (from the SLURM runs below; the first two merged across the array-job
-output, the last via `compile_dimensionality_results.py`), generate all of
-the paper's figures with:
+output, the last via `compile_dimensionality_results.py`), plot the results with:
 ```
 python make_figures.py
 ```

@@ -54,7 +54,7 @@ DESIGNS = {
     'multivariate_intercept': {
         'agent_model': AGENT_MODEL,
         'centers': SCAN_CENTERS,
-        'deviations': (-20, -10, -3, -1, 0, 1, 3, 10, 20),
+        'deviations': (-30, -10, -3, -1, 0, 1, 3, 10, 30),
         'n_covariates': N_COVARIATES,
         'scaling': 'sqrtk',
         'fit_intercept': True,
