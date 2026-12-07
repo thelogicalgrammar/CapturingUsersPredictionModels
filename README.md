@@ -6,7 +6,7 @@ experiments (varying the number of covariates) from:
 
 > Otto Nyberg, Davide Tugnoli, Fausto Carcassi, Giovanni Cinà.
 > **2-Step Agent: How a Bayesian Decision Maker Learns from AI-Decision
-> Support.** NeurIPS 2026. [arXiv:2602.21889](https://arxiv.org/abs/2602.21889)
+> Support.** NeurIPS 2026. [View article.](https://openreview.net/forum?id=i0SU4iqgah)
 
 ## Package layout
 - `experiment.py`: driver for the univariate experiment **without** an
